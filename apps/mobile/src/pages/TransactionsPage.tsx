@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
 
 import { useCategories } from '@fintrack-pro/features/categories';
 import { useDeleteTransaction, useTransactionsWithTotals } from '@fintrack-pro/features/transactions';
@@ -28,7 +27,7 @@ export const TransactionsPage = () => {
         </Typography>
 
         <Row className={'flex-wrap -mx-1 mb-2'}>
-          <View className={'w-1/2 px-1 mb-2'}>
+          <Col className={'w-1/2 px-1 mb-2'}>
             <Card className={'p-3 relative overflow-hidden pl-4'}>
               <Col className={'absolute left-0 top-0 bottom-0 w-1 bg-primary-600'} />
               <Typography variant={'caption'} color={'muted'} className={'mb-1'} numberOfLines={1}>
@@ -38,8 +37,8 @@ export const TransactionsPage = () => {
                 +{totalIncome.toLocaleString()} ₽
               </Typography>
             </Card>
-          </View>
-          <View className={'w-1/2 px-1 mb-2'}>
+          </Col>
+          <Col className={'w-1/2 px-1 mb-2'}>
             <Card className={'p-3 relative overflow-hidden pl-4'}>
               <Col className={'absolute left-0 top-0 bottom-0 w-1 bg-danger-600'} />
               <Typography variant={'caption'} color={'muted'} className={'mb-1'} numberOfLines={1}>
@@ -49,8 +48,8 @@ export const TransactionsPage = () => {
                 −{totalExpense.toLocaleString()} ₽
               </Typography>
             </Card>
-          </View>
-          <View className={'w-full px-1'}>
+          </Col>
+          <Col className={'w-full px-1'}>
             <Card className={'p-3 relative overflow-hidden pl-4'}>
               <Col className={'absolute left-0 top-0 bottom-0 w-1 bg-mahogany'} />
               <Typography variant={'caption'} color={'muted'} className={'mb-1'} numberOfLines={1}>
@@ -61,7 +60,7 @@ export const TransactionsPage = () => {
                 {balance.toLocaleString()} ₽
               </Typography>
             </Card>
-          </View>
+          </Col>
         </Row>
 
         <Col className={'mb-4'}>
@@ -69,8 +68,8 @@ export const TransactionsPage = () => {
             <TouchableOpacity
               onClick={handleOpenForm}
               className={'w-full h-[60px] rounded-xl border-2 border-dashed border-primary-200 flex-row items-center justify-center gap-2'}>
-              <Text className={'text-xl leading-none text-foreground/60'}>+</Text>
-              <Text className={'text-sm font-medium text-foreground/60'}>Добавить операцию</Text>
+              <Typography className={'text-xl leading-none text-foreground/60'}>+</Typography>
+              <Typography className={'text-sm font-medium text-foreground/60'}>Добавить операцию</Typography>
             </TouchableOpacity>
           )}
 

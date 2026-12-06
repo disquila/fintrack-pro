@@ -39,9 +39,11 @@ module.exports = ({ config }) => {
     ios: {
       supportsTablet: true,
       bundleIdentifier: isDev ? 'com.fintrack.mobile.dev' : 'com.fintrack.mobile',
+      googleServicesFile: isDev ? './config/google/GoogleService-Info-dev.plist' : './config/google/GoogleService-Info-prod.plist',
     },
     android: {
       package: isDev ? 'com.fintrack.mobile.dev' : 'com.fintrack.mobile',
+      googleServicesFile: isDev ? './config/google/google-services-dev.json' : './config/google/google-services-prod.json',
       adaptiveIcon: {
         backgroundColor: '#F0EDE5',
         foregroundImage: './assets/android-icon-foreground.png',
@@ -59,8 +61,8 @@ module.exports = ({ config }) => {
       [
         'expo-build-properties',
         {
-          android: {
-            googleServicesFile: isDev ? './config/google/google-services-dev.json' : './config/google/google-services-prod.json',
+          ios: {
+            useFrameworks: 'dynamic',
           },
         },
       ],

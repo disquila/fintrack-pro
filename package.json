@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "start:mobile": "npm run start -w=@fintrack-pro/mobile",
+    "start:web": "npm run dev -w=@fintrack-pro/web",
     "clean": "watchman watch-del-all && rm -rf react $TMPDIR/react-* && rm -rf $TMPDIR/haste-map-react-native-packager-* && rm -rf node_modules/ && rm -rf packages/*/node_modules/ && rm -rf apps/*/node_modules/ && npm cache verify",
     "prepare": "husky",
     "lint": "eslint . --ext .ts,.tsx",
@@ -38,5 +40,10 @@
     "*.{json,md}": [
       "prettier --write"
     ]
+  },
+  "dependencies": {
+    "expo": "~57.0.7",
+    "react": "19.2.3",
+    "react-native": "0.86.0"
   }
 }

@@ -38,6 +38,7 @@ Thumbs.db
 .env.local
 .env.*.local
 google-services*.json
+GoogleService-Info-*.plist
 
 # ============================================
 # LOGS & CACHE
