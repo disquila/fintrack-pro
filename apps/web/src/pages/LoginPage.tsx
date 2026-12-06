@@ -1,11 +1,14 @@
 import React, { useCallback, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '@fintrack-pro/features/auth';
-import { Button, Card, Container, Input, Typography } from '@fintrack-pro/shared/ui/web';
-import { isValidEmail, isValidPassword } from '@fintrack-pro/shared/lib';
+import { alertBaseClass, alertStyles } from '@fintrack-pro/shared/config';
+import { cn, isValidEmail } from '@fintrack-pro/shared/lib';
+import { Button, Card, Col, Content, Input, Link, Screen, Typography } from '@fintrack-pro/shared/ui/web';
+import ChevronLeftIcon from '../assets/icons/chevron-left.svg?react';
 
-export const LoginPage: React.FC = () => {
+export const LoginPage = () => {
+  const navigate = useNavigate();
   const { login, isLoading, error, user, isInitialized } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -14,103 +17,103 @@ export const LoginPage: React.FC = () => {
 
   const handleEmailChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
+    setValidationError(null);
   }, []);
 
   const handlePasswordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
   }, []);
 
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      setValidationError(null);
+  const handleBack = useCallback(() => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }, [navigate]);
 
-      if (!isValidEmail(email)) {
-        setValidationError('Некорректный формат email');
-        return;
-      }
-      if (!isValidPassword(password)) {
-        setValidationError('Пароль должен содержать минимум 8 символов, буквы и цифры');
-        return;
-      }
+  const handleSubmit = useCallback(async () => {
+    setValidationError(null);
 
-      await login({ email, password });
-    },
-    [email, password, login],
-  );
+    if (!isValidEmail(email)) {
+      setValidationError('Некорректный формат email');
+      return;
+    }
+
+    await login({ email, password });
+  }, [email, password, login]);
 
   if (isInitialized && user) {
-    return <Navigate to='/' replace />;
+    return <Navigate to={'/transactions'} replace />;
   }
 
   return (
-    <Container>
-      <div className='min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8'>
-        <Card className='w-full max-w-md'>
-          <div className='text-center mb-8'>
-            <Typography variant='h1' className='text-3xl font-bold text-mahogany'>
+    <Screen>
+      <Content maxWidth={'md'} centered padded>
+        <Card className={'w-full max-w-md'}>
+          <Col className={'relative mb-8'}>
+            <Button variant={'ghost'} size={'icon'} aria-label={'Назад'} className={'absolute left-0 top-0 rounded-md'} onClick={handleBack}>
+              <ChevronLeftIcon className={'w-5 h-5'} aria-hidden />
+            </Button>
+
+            <Typography variant={'h1'} className={'text-3xl text-center'}>
               FinTrack Pro
             </Typography>
-            <Typography variant='body' color='muted' className='mt-2'>
+            <Typography variant={'body'} color={'muted'} className={'mt-2 text-center'}>
               Войдите в свой аккаунт
             </Typography>
-          </div>
+          </Col>
 
-          {error && (
-            <div className='mb-6 p-4 bg-red-50 border border-red-200 rounded-lg'>
-              <Typography variant='body' color='error' className='flex items-start gap-2'>
-                <span>{String(error)}</span>
-              </Typography>
-            </div>
+          {validationError && (
+            <Col role={'alert'} className={cn(alertBaseClass, alertStyles.warning, 'mb-6 p-4')}>
+              {validationError}
+            </Col>
           )}
 
-          {validationError && !error && (
-            <div className='mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg'>
-              <Typography variant='body' color='secondary' className='flex items-start gap-2'>
-                <span>{validationError}</span>
-              </Typography>
-            </div>
+          {error && !validationError && (
+            <Col role={'alert'} className={cn(alertBaseClass, alertStyles.error, 'mb-6 p-4')}>
+              {String(error)}
+            </Col>
           )}
 
-          <form onSubmit={handleSubmit} className='space-y-5'>
+          <Col className={'space-y-5'}>
             <Input
-              label='Email адрес'
-              type='email'
+              label={'Email'}
+              type={'email'}
               value={email}
               onChange={handleEmailChange}
-              placeholder='ivan@example.com'
-              autoComplete='email'
+              placeholder={'ivan@example.com'}
+              autoComplete={'email'}
               disabled={isLoading}
               required
+              error={email && !isValidEmail(email) ? 'Некорректный формат email' : undefined}
             />
 
             <Input
-              label='Пароль'
-              type='password'
+              label={'Пароль'}
+              type={'password'}
               value={password}
               onChange={handlePasswordChange}
-              placeholder='••••••••'
-              autoComplete='current-password'
+              placeholder={'••••••••'}
+              autoComplete={'current-password'}
               disabled={isLoading}
               required
             />
 
-            <Button variant='primary' loading={isLoading} fullWidth size='lg' disabled={!email || !password || isLoading}>
+            <Button variant={'primary'} loading={isLoading} fullWidth size={'lg'} disabled={!email || !password || isLoading} onClick={handleSubmit}>
               {isLoading ? 'Вход...' : 'Войти'}
             </Button>
-          </form>
+          </Col>
 
-          <div className='mt-8 text-center'>
-            <Typography variant='body' color='muted'>
-              Нет аккаунта?{' '}
-              <Link to='/register' className='font-medium text-primary-600 hover:text-primary-500 underline transition-colors'>
-                Зарегистрироваться
-              </Link>
+          <Col className={'mt-8 items-center'}>
+            <Typography variant={'body'} color={'muted'} className={'text-center'}>
+              Нет аккаунта? <Link to={'/register'}>Зарегистрироваться</Link>
             </Typography>
-          </div>
+          </Col>
         </Card>
-      </div>
-    </Container>
+      </Content>
+    </Screen>
   );
 };
 

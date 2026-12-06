@@ -1,30 +1,23 @@
 import React from 'react';
 
-export interface CardProps {
+import { cn } from '../../lib';
+
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   padding?: 'none' | 'sm' | 'md' | 'lg';
-  className?: string;
-  onClick?: () => void;
 }
 
-export const Card: React.FC<CardProps> = ({ children, padding = 'md', className = '', onClick }) => {
-  const paddingClasses = {
-    none: 'p-0',
-    sm: 'p-3 sm:p-4',
-    md: 'p-4 sm:p-6',
-    lg: 'p-6 sm:p-8',
-  };
+const paddingClasses = {
+  none: 'p-0',
+  sm: 'p-3 sm:p-4',
+  md: 'p-4 sm:p-6',
+  lg: 'p-6 sm:p-8',
+} as const;
 
+export function Card({ children, padding = 'md', className, ...rest }: CardProps) {
   return (
-    <div
-      className={`
-        bg-white rounded-xl shadow-sm border border-primary-100
-        ${paddingClasses[padding]}
-        ${onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}
-        ${className}
-      `}
-      onClick={onClick}>
+    <div className={cn('bg-white rounded-xl shadow-sm border border-primary-100', paddingClasses[padding], className)} {...rest}>
       {children}
     </div>
   );
-};
+}

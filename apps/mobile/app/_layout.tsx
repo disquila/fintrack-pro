@@ -1,9 +1,12 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import '../global.css';
-import Providers from './providers';
+import { Providers } from '../src/providers';
 import { useSplash } from '../src/hooks/useSplash';
 import { FirebaseProvider } from '../src/providers/FirebaseProvider';
+import { ErrorBoundary } from '../src/components/common/ErrorBoundary';
+import { GlobalLoadingBar } from '../src/components/common/TopLoadingBar';
 
 export default function Layout() {
   useSplash();
@@ -11,11 +14,11 @@ export default function Layout() {
   return (
     <Providers>
       <FirebaseProvider>
-        <Stack>
-          <Stack.Screen name='index' options={{ headerShown: false }} />
-          <Stack.Screen name='test-store' options={{ title: 'Store Test' }} />
-          <Stack.Screen name='query-test' options={{ title: 'Query Test' }} />
-        </Stack>
+        <ErrorBoundary>
+          <GlobalLoadingBar />
+          <StatusBar style={'dark'} />
+          <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+        </ErrorBoundary>
       </FirebaseProvider>
     </Providers>
   );

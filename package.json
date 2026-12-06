@@ -7,13 +7,9 @@
     "prepare": "husky",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write .",
-    "type-check": "tsc --noEmit"
-  },
-  "dependencies": {
-    "firebase": "12.14.0"
+    "type-check": "tsc -b"
   },
   "devDependencies": {
-    "@types/firebase": "3.2.3",
     "@types/node": "20.17.0",
     "@types/react": "19.2.3",
     "@types/react-dom": "19.2.3",
@@ -32,17 +28,14 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/shared",
-    "packages/entities",
-    "packages/features",
-    "packages/app"
+    "packages/*"
   ],
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,md,yml,yaml}": [
+    "*.{json,md}": [
       "prettier --write"
     ]
   }

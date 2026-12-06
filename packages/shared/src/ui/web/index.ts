@@ -1,7 +1,11 @@
-export { Button, type ButtonProps } from './ButtonWeb';
+export { Button, buttonVariants, type ButtonProps } from './ButtonWeb';
 export { Card, type CardProps } from './CardWeb';
 export { Col, type ColProps } from './ColWeb';
-export { Container, type ContainerProps } from './ContainerWeb';
+export { Content, type ContentProps } from './ContentWeb';
+export { Fixed, type FixedProps } from './FixedWeb';
 export { Input, type InputProps } from './InputWeb';
+export { Link, type LinkProps } from './LinkWeb';
 export { Row, type RowProps } from './RowWeb';
+export { Screen, type ScreenProps } from './ScreenWeb';
+export { TouchableOpacity, type TouchableOpacityProps } from './TouchableOpacityWeb';
 export { Typography, type TypographyProps } from './TypographyWeb';

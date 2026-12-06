@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Constants from 'expo-constants';
-import { initializeAuth } from 'firebase/auth';
+// @ts-expect-error — getReactNativePersistence есть в рантайме, но не в типах Firebase v12
+import { getReactNativePersistence, initializeAuth } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { type FirebaseConfig, initFirebase } from '@fintrack-pro/shared/lib';
-import reactNativePersistence from '../lib/firebasePersistence';
 import { useAuthSync } from '@fintrack-pro/features/auth';
 
 interface FirebaseProviderProps {
@@ -18,7 +19,7 @@ export function FirebaseProvider({ children }: FirebaseProviderProps) {
   useEffect(() => {
     async function init() {
       try {
-        const configString = Constants.expoConfig?.extra?.firebaseConfig;
+        const configString = Constants.expoConfig?.extra?.FIREBASE_CONFIG;
 
         if (!configString) {
           throw new Error('[FirebaseProvider] init: Missing configString');
@@ -29,7 +30,7 @@ export function FirebaseProvider({ children }: FirebaseProviderProps) {
         await initFirebase(config, {
           customInitializer: async app => {
             return initializeAuth(app, {
-              persistence: reactNativePersistence,
+              persistence: getReactNativePersistence(AsyncStorage),
             });
           },
         });
@@ -58,8 +59,7 @@ export function FirebaseProvider({ children }: FirebaseProviderProps) {
   if (!initialized) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size='large' color='#0000ff' />
-        <Text style={{ marginTop: 10 }}>Initializing...</Text>
+        <ActivityIndicator size={'large'} color={'#7e8772'} />
       </View>
     );
   }

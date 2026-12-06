@@ -1,12 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true,
     "jsx": "react-native",
     "lib": ["ESNext"],
-    "types": ["react-native", "expo", "nativewind/types"],
-    "baseUrl": ".",
-    "relativeImportPaths": true
+    "types": ["react-native", "expo", "nativewind/types", "node"],
+    "baseUrl": "."
   },
   "include": [
     "src",

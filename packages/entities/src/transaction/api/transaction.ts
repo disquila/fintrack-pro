@@ -5,7 +5,7 @@ import { type CreateTransactionDTO } from './transaction.types';
 // Мок-данные
 let mockTransactions: Transaction[] = [
   {
-    id: '1',
+    id: '2',
     amount: 5000,
     type: 'income',
     categoryId: '1',
@@ -16,10 +16,10 @@ let mockTransactions: Transaction[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: '2',
+    id: '1',
     amount: 500,
     type: 'expense',
-    categoryId: '2',
+    categoryId: '101',
     description: 'Продукты',
     date: new Date().toISOString(),
     userId: '1',
@@ -45,7 +45,7 @@ export const transactionApi = {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    mockTransactions.push(newTransaction);
+    mockTransactions.unshift(newTransaction);
     return { ...newTransaction };
   },
 

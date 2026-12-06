@@ -37,6 +37,7 @@ module.exports = {
     'react/react-in-jsx-scope': 'off',
     'react/prop-types': 'off',
     'react/self-closing-comp': 'error',
+    'react/jsx-curly-brace-presence': ['error', { props: 'always', children: 'ignore' }],
     'react/jsx-no-bind': [
       'error',
       {

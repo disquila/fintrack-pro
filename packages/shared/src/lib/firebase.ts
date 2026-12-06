@@ -3,7 +3,7 @@ import { type Auth, type AuthSettings, getAuth } from 'firebase/auth';
 import { type Firestore, getFirestore } from 'firebase/firestore';
 import { type FirebaseStorage, getStorage } from 'firebase/storage';
 
-export interface FirebaseConfig extends FirebaseOptions {}
+export type FirebaseConfig = FirebaseOptions;
 
 export interface AuthInitOptions {
   settings?: AuthSettings;

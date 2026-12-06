@@ -1,6 +1,11 @@
-export { Button, type ButtonProps } from './ButtonMobile';
+export { Button, buttonVariants, type ButtonProps } from './ButtonMobile';
 export { Card, type CardProps } from './CardMobile';
 export { Col, type ColProps } from './ColMobile';
-export { Container, type ContainerProps } from './ContainerMobile';
+export { Content, type ContentProps } from './ContentMobile';
+export { Fixed, type FixedProps } from './FixedMobile';
+export { Input, type InputProps } from './InputMobile';
+export { Link, type LinkProps } from './LinkMobile';
 export { Row, type RowProps } from './RowMobile';
+export { Screen, type ScreenProps } from './ScreenMobile';
+export { TouchableOpacity, type TouchableOpacityProps } from './TouchableOpacityMobile';
 export { Typography, type TypographyProps } from './TypographyMobile';

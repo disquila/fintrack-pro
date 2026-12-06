@@ -64,6 +64,13 @@ module.exports = ({ config }) => {
           },
         },
       ],
+      [
+        'expo-splash-screen',
+        {
+          image: './assets/splash-icon.png',
+          imageWidth: 240,
+        },
+      ],
     ],
     extra: {
       ...publicEnvVars,

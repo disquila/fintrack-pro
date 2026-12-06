@@ -1,188 +1,163 @@
-const { withMainApplication, withMainActivity, withAndroidColors, withAndroidStyles, withGradleProperties } = require('expo/config-plugins');
+const { withMainApplication, withMainActivity, withAndroidColors, withAndroidStyles, withGradleProperties, withDangerousMod } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-// ============================================================================
-// ВСПОМОГАТЕЛЬНАЯ ФУНКЦИЯ ДЛЯ ВСТАВКИ ИМПОРТОВ
-// ============================================================================
 function insertImport(content, importStatement) {
+  const trimmed = importStatement.trim();
+  if (content.includes(trimmed)) return content;
   const lastImportIdx = content.lastIndexOf('import ');
   if (lastImportIdx !== -1) {
     const endOfLine = content.indexOf('\n', lastImportIdx);
     return content.slice(0, endOfLine + 1) + importStatement + content.slice(endOfLine + 1);
-  } else {
-    const packageIdx = content.indexOf('package ');
-    if (packageIdx !== -1) {
-      const endOfPackage = content.indexOf('\n', packageIdx);
-      return content.slice(0, endOfPackage + 1) + importStatement + content.slice(endOfPackage + 1);
-    } else {
-      return importStatement + content;
-    }
   }
+  const packageIdx = content.indexOf('package ');
+  if (packageIdx !== -1) {
+    const endOfPackage = content.indexOf('\n', packageIdx);
+    return content.slice(0, endOfPackage + 1) + importStatement + content.slice(endOfPackage + 1);
+  }
+  return importStatement + content;
 }
 
-// ============================================================================
-// ОСНОВНОЙ ПЛАГИН
-// ============================================================================
 module.exports = function withFintrackAndroid(config) {
-  if (!config.modRequest || !config.modRequest.platformProjectRoot) {
-    return config;
-  }
+  config = withDangerousMod(config, [
+    'android',
+    async config => {
+      const androidPath = config.modRequest.platformProjectRoot;
+      const pluginRoot = path.join(__dirname, 'customSplash');
 
-  const androidPath = config.modRequest.platformProjectRoot;
-  const pluginRoot = path.join(__dirname, 'customSplash');
+      console.log('[withFintrackAndroid] platformProjectRoot:', androidPath);
 
-  function copyFolderSync(src, dest) {
-    fs.mkdirSync(dest, { recursive: true });
-    fs.cpSync(src, dest, { recursive: true, force: true });
-  }
+      const copyFolderSync = (src, dest) => {
+        fs.mkdirSync(dest, { recursive: true });
+        fs.cpSync(src, dest, { recursive: true, force: true });
+      };
 
-  // Копирование Java/Kotlin классов
-  const javaSource = path.join(pluginRoot, 'java');
-  const javaTarget = path.join(androidPath, 'app', 'src', 'main', 'java');
-  if (fs.existsSync(javaSource)) {
-    copyFolderSync(javaSource, javaTarget);
-  }
+      const javaSource = path.join(pluginRoot, 'java');
+      const javaTarget = path.join(androidPath, 'app', 'src', 'main', 'java');
+      if (fs.existsSync(javaSource)) {
+        copyFolderSync(javaSource, javaTarget);
+      }
 
-  // Копирование ресурсов
-  const resSource = path.join(pluginRoot, 'res');
-  const resTarget = path.join(androidPath, 'app', 'src', 'main', 'res');
-  if (fs.existsSync(resSource)) {
-    copyFolderSync(resSource, resTarget);
-  }
+      const resSource = path.join(pluginRoot, 'res');
+      const resTarget = path.join(androidPath, 'app', 'src', 'main', 'res');
+      if (fs.existsSync(resSource)) {
+        copyFolderSync(resSource, resTarget);
+      }
 
-  // ============================================================================
-  // 1. MainApplication.kt
-  // ============================================================================
+      // ИСПРАВЛЕНИЕ: Подставляем правильный пакет в импорт R
+      const packageName = config.android.package;
+      const splashDir = path.join(javaTarget, 'com', 'fintrack', 'mobile', 'splash');
+
+      if (fs.existsSync(splashDir)) {
+        const files = fs.readdirSync(splashDir);
+        for (const file of files) {
+          if (file.endsWith('.kt') || file.endsWith('.java')) {
+            const filePath = path.join(splashDir, file);
+            let content = fs.readFileSync(filePath, 'utf8');
+
+            if (content.includes('import com.fintrack.mobile.R')) {
+              content = content.replace('import com.fintrack.mobile.R', `import ${packageName}.R`);
+              fs.writeFileSync(filePath, content);
+            }
+          }
+        }
+      }
+
+      return config;
+    },
+  ]);
+
   config = withMainApplication(config, config => {
-    const packageName = config.android.package;
-    const packagePath = packageName.replace(/\./g, path.sep);
-    const appFile = path.join(androidPath, 'app', 'src', 'main', 'java', packagePath, 'MainApplication.kt');
-
-    if (fs.existsSync(appFile)) {
-      let content = fs.readFileSync(appFile, 'utf8');
-
-      if (!content.includes('import com.fintrack.mobile.splash.SplashPackage')) {
-        content = insertImport(content, 'import com.fintrack.mobile.splash.SplashPackage\n');
-      }
-
-      if (!content.includes('add(SplashPackage())')) {
-        content = content.replace(/\.apply\s*\{/, '$&\n          add(SplashPackage())');
-      }
-
-      fs.writeFileSync(appFile, content);
+    let contents = config.modResults.contents;
+    if (!contents.includes('com.fintrack.mobile.splash.SplashPackage')) {
+      contents = insertImport(contents, 'import com.fintrack.mobile.splash.SplashPackage\n');
     }
+    if (!contents.includes('add(SplashPackage())')) {
+      if (/PackageList\(this\)\.packages\.apply\s*\{/.test(contents)) {
+        contents = contents.replace(/PackageList\(this\)\.packages\.apply\s*\{/, m => `${m}\n              add(SplashPackage())`);
+      }
+    }
+    config.modResults.contents = contents;
     return config;
   });
 
-  // ============================================================================
-  // 2. MainActivity.kt
-  // ============================================================================
   config = withMainActivity(config, config => {
-    const packageName = config.android.package;
-    const packagePath = packageName.replace(/\./g, path.sep);
-    const activityFile = path.join(androidPath, 'app', 'src', 'main', 'java', packagePath, 'MainActivity.kt');
+    let contents = config.modResults.contents;
 
-    if (fs.existsSync(activityFile)) {
-      let content = fs.readFileSync(activityFile, 'utf8');
+    // 🔥 УДАЛЯЕМ КОД EXPO-SPLASH-SCREEN
+    // Это оставит генерацию картинок, но уберет конфликт с вашим SplashViewManager
+    contents = contents.replace(/\/\/ @generated begin expo-splashscreen[\s\S]*?\/\/ @generated end expo-splashscreen\n?/g, '');
+    contents = contents.replace(/import expo\.modules\.splashscreen\.SplashScreenManager\n?/g, '');
 
-      if (!content.includes('import com.fintrack.mobile.splash.SplashViewManager')) {
-        content = insertImport(content, 'import com.fintrack.mobile.splash.SplashViewManager\n');
-      }
-
-      if (!content.includes('SplashViewManager.show')) {
-        content = content.replace(/super\.onCreate\s*\([^)]*\)\s*;?/, '$&\n        SplashViewManager.show(this)');
-      }
-
-      fs.writeFileSync(activityFile, content);
+    if (!contents.includes('com.fintrack.mobile.splash.SplashViewManager')) {
+      contents = insertImport(contents, 'import com.fintrack.mobile.splash.SplashViewManager\n');
     }
+
+    if (!contents.includes('SplashViewManager.show')) {
+      const regex = /(override\s+fun\s+onCreate\s*\([^)]*\)\s*\{[\s\S]*?super\.onCreate\s*\([^)]*\))/;
+      if (regex.test(contents)) {
+        contents = contents.replace(regex, '$1\n        SplashViewManager.show(this)');
+      }
+    }
+    config.modResults.contents = contents;
     return config;
   });
 
-  // ============================================================================
-  // 3. colors.xml
-  // ============================================================================
   config = withAndroidColors(config, config => {
     const colors = config.modResults.resources.color || [];
-
-    const addOrUpdateColor = (name, value) => {
-      const existingColor = colors.find(c => c.$.name === name);
-      if (existingColor) {
-        existingColor._ = value;
-      } else {
-        colors.push({ $: { name: name }, _: value });
-      }
+    const upsert = (name, value) => {
+      const existing = colors.find(c => c.$.name === name);
+      if (existing) existing._ = value;
+      else colors.push({ $: { name }, _: value });
     };
-
-    addOrUpdateColor('splashscreen_background', '#F0EDE5');
-    addOrUpdateColor('iconBackground', '#F0EDE5');
-    addOrUpdateColor('colorPrimary', '#584738');
-
+    upsert('splashscreen_background', '#F0EDE5');
+    upsert('iconBackground', '#F0EDE5');
+    upsert('colorPrimary', '#584738');
     config.modResults.resources.color = colors;
     return config;
   });
 
-  // ============================================================================
-  // 4. styles.xml
-  // ============================================================================
   config = withAndroidStyles(config, config => {
     const resources = config.modResults.resources;
     if (!resources.style) resources.style = [];
-
-    function mergeStyle(styleName, parentName, newAttrs) {
-      let style = resources.style.find(s => s.$.name === styleName);
+    const merge = (name, parent, attrs) => {
+      let style = resources.style.find(s => s.$.name === name);
       if (!style) {
-        style = { $: { name: styleName, parent: parentName }, item: [] };
+        style = { $: { name, ...(parent ? { parent } : {}) }, item: [] };
         resources.style.push(style);
-      } else if (parentName) {
-        style.$.parent = parentName;
+      } else if (parent) {
+        style.$.parent = parent;
       }
       if (!Array.isArray(style.item)) style.item = [];
-
-      Object.entries(newAttrs).forEach(([name, value]) => {
-        const existing = style.item.find(it => it.$.name === name);
-        if (existing) {
-          existing._ = value;
-        } else {
-          style.item.push({ $: { name: name }, _: value });
-        }
-      });
-    }
-
-    mergeStyle('AppTheme', 'Theme.AppCompat.DayNight.NoActionBar', {
+      for (const [k, v] of Object.entries(attrs)) {
+        const existing = style.item.find(it => it.$.name === k);
+        if (existing) existing._ = v;
+        else style.item.push({ $: { name: k }, _: v });
+      }
+    };
+    merge('AppTheme', 'Theme.AppCompat.DayNight.NoActionBar', {
       'android:editTextBackground': '@drawable/rn_edit_text_material',
       colorPrimary: '@color/colorPrimary',
       'android:statusBarColor': '@android:color/transparent',
       'android:navigationBarColor': '@android:color/transparent',
     });
-
-    mergeStyle('Theme.App.SplashScreen', 'AppTheme', {
+    merge('Theme.App.SplashScreen', 'AppTheme', {
       'android:windowBackground': '@color/splashscreen_background',
     });
-
     config.modResults.resources = resources;
     return config;
   });
 
-  // ============================================================================
-  // 5. gradle.properties
-  // ============================================================================
   config = withGradleProperties(config, config => {
-    const properties = config.modResults;
-
-    function setProp(key, value) {
-      const idx = properties.findIndex(p => p.type === 'property' && p.key === key);
-      if (idx !== -1) {
-        properties[idx].value = value;
-      } else {
-        properties.push({ type: 'property', key, value });
-      }
-    }
-
-    setProp('org.gradle.jvmargs', '-Xmx4096m -XX:MaxMetaspaceSize=512m');
-    setProp('reactNativeArchitectures', 'armeabi-v7a,arm64-v8a,x86_64');
-    setProp('REANIMATED_BUILD_FROM_SOURCE', 'false');
-
+    const props = config.modResults;
+    const set = (key, value) => {
+      const idx = props.findIndex(p => p.type === 'property' && p.key === key);
+      if (idx !== -1) props[idx].value = value;
+      else props.push({ type: 'property', key, value });
+    };
+    set('org.gradle.jvmargs', '-Xmx4096m -XX:MaxMetaspaceSize=512m');
+    set('reactNativeArchitectures', 'armeabi-v7a,arm64-v8a,x86_64');
+    set('REANIMATED_BUILD_FROM_SOURCE', 'false');
     return config;
   });
 

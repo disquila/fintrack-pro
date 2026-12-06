@@ -1,3 +1,1 @@
-import { HomePage } from '../src/pages/HomePage';
-
-export default HomePage;
+export { HomePage as default } from '../src/pages/HomePage';

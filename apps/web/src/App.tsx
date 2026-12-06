@@ -1,63 +1,45 @@
-import React, { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
 import { selectAuthUser, selectIsAuthInitialized } from '@fintrack-pro/features/auth';
 import { useAppSelector } from '@fintrack-pro/app/store';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { TopLoadingBar } from './components/TopLoadingBar';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { GlobalLoadingBar, TopLoadingBar } from './components/common/TopLoadingBar';
 // EAGER LOAD
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { useIsFetching } from '@tanstack/react-query';
 // LAZY LOAD
-const HomePage = lazy(() => import('./pages/HomePage'));
-const QueryTest = lazy(() => import('./pages/QueryTest'));
-const StoreTest = lazy(() => import('./pages/StoreTest'));
+const LayoutApp = lazy(() => import('./components/layout/LayoutApp'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
 
-const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+function ProtectedRoute() {
   const user = useAppSelector(selectAuthUser);
   const isInitialized = useAppSelector(selectIsAuthInitialized);
 
   if (!isInitialized) return <TopLoadingBar />;
-  if (!user && isInitialized) return <Navigate to='/login' replace />;
-  return <>{children}</>;
-};
+  if (!user) return <Navigate to={'/'} replace />;
+
+  return <Outlet />;
+}
 
 function App() {
-  const isFetching = useIsFetching();
-
   return (
     <ErrorBoundary>
-      {!!isFetching && <TopLoadingBar />}
+      <GlobalLoadingBar />
       <Suspense fallback={<TopLoadingBar />}>
         <Routes>
-          <Route path='/login' element={<LoginPage />} />
-          <Route path='/register' element={<RegisterPage />} />
-          <Route
-            path='/'
-            element={
-              <ProtectedRoute>
-                <HomePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path='/test-store'
-            element={
-              <ProtectedRoute>
-                <StoreTest />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path='/query-test'
-            element={
-              <ProtectedRoute>
-                <QueryTest />
-              </ProtectedRoute>
-            }
-          />
-          <Route path='*' element={<Navigate to='/' replace />} />
+          <Route path={'/'} element={<HomePage />} />
+          <Route path={'/login'} element={<LoginPage />} />
+          <Route path={'/register'} element={<RegisterPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<LayoutApp />}>
+              <Route path={'/transactions'} element={<TransactionsPage />} />
+            </Route>
+          </Route>
+
+          <Route path={'*'} element={<Navigate to={'/'} replace />} />
         </Routes>
       </Suspense>
     </ErrorBoundary>
